@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mini Dune – Zbieracze</title>
+<title>Zbieracze kryształów</title>
 <style>
 :root{--bg:#3b3226}
 @media (prefers-color-scheme:dark){:root{--bg:#2a231b}}
@@ -30,9 +30,9 @@ canvas{display:block}
 #back{font:bold 20px system-ui,sans-serif;padding:12px 28px;border:3px solid #e8b830;border-radius:999px;background:var(--bg);color:#e8b830;cursor:pointer}
 </style></head><body><canvas id="c"></canvas>
 <div id="end"><h1>Gratulacje! Wygrana!</h1><button id="back">Powrót do menu</button></div>
-<div id="menu"><div class="box"><h1>Mini Dune: Zbieracze</h1><p id="res"></p>
-<p>Kliknij bazę, przytrzymaj przycisk i puść go na bladym kółku – powstanie Zbieracz (30 kryształów).<br>Kliknij Zbieracza, żeby go zaznaczyć, wybierz rozkaz klawiszem lub przyciskiem po prawej: <b>[S]</b>uń do, <b>[D]</b>obywaj, <b>[F]</b>iltruj, <b>[A]</b>takuj (od poziomu 2) i kliknij cel.<br>Prawy przycisk myszy lub spacja anuluje rozkaz.<br>Uważaj na Robale!</p>
-<div class="cols"><div class="col"><p>Cel: jak najszybciej zbierz wszystkie kryształy i zanieść je do bazy. Punkty: kryształy w bazie, minus sekundy gry, plus 300 za ukończenie.</p><p class="best" id="b1"></p><button id="l1">Poziom 1</button></div>
+<div id="menu"><div class="box"><h1>Zbieracze kryształów</h1><p id="res"></p>
+<p>Kliknij bazę, przytrzymaj przycisk i puść go na bladym kółku – powstanie Zbieracz (30 kryształów).</p><p>Kliknij Zbieracza, żeby go zaznaczyć, wybierz rozkaz klawiszem lub przyciskiem po prawej: </p><p><b>[S]</b>uń do, <b>[D]</b>obywaj, <b>[F]</b>iltruj, <b>[A]</b>takuj (od poziomu 2) i kliknij cel.</p><p>Prawy przycisk myszy lub spacja anuluje rozkaz.</p><p>Uważaj na Robale - niszczą Zbieraczy!</p>
+<div class="cols"><div class="col"><p>Cel: jak najszybciej zbierz wszystkie kryształy i zanieść je do bazy. </p><p>Punkty: kryształy w bazie, minus sekundy gry, plus 300 za ukończenie.</p><p class="best" id="b1"></p><button id="l1">Poziom 1</button></div>
 <div class="col" id="col2"><p>Cel: jak najszybciej umieść w bazie 300 kryształów. Strzelaj w Robale kryształami, aby zmieniły się w pola kryształów.</p><p class="best" id="b2"></p><button id="l2">Poziom 2</button></div><button id="help" aria-label="Opis gry">?</button></div></div></div>
 <div id="modal"><div class="mbox"><button id="mx" aria-label="Zamknij">×</button><h2>Zasady gry</h2><div class="cols"><div class="col" id="m1"></div><div class="col" id="m2"></div></div></div></div>
 <script>
