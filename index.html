@@ -16,7 +16,7 @@ canvas{display:block}
 .cols>.col{flex:1 1 200px}
 #l0{background:#4aa0ff}#l3{background:#c060e8}
 #menu button:disabled{opacity:.35;cursor:not-allowed}
-#menu #help{flex:0 0 72px;min-height:56px;padding:0;font-size:44px;background:rgba(255,255,255,.12);color:#f3e6cc;border-radius:10px}
+#menu #help{padding:10px 26px;font-size:20px;background:rgba(255,255,255,.12);color:#f3e6cc}
 #modal{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.7);font-family:system-ui,sans-serif;padding:16px}
 .mbox{position:relative;max-width:1100px;max-height:88vh;overflow:auto;background:#2a231b;color:#f3e6cc;border-radius:12px;padding:28px 24px 20px;border:1px solid #7a6a50}
 .mbox h2{margin:0 0 6px;text-align:center;color:#e8b830}
@@ -33,9 +33,9 @@ canvas{display:block}
 </style></head><body><canvas id="c"></canvas>
 <div id="end"><h1>Gratulacje! Wygrana!</h1><button id="back">Powrót do menu</button></div>
 <div id="menu"><div class="box"><h1>Zbieracze kryształów</h1><p id="res"></p>
-<p>Kliknij bazę, przytrzymaj przycisk i puść go na bladym kółku – powstanie zbieracz (30 kryształów).<br>Kliknij zbieracza, żeby go zaznaczyć, wybierz rozkaz klawiszem lub przyciskiem po prawej: <b>[S]</b>uń do, <b>[D]</b>obieraj, <b>[F]</b>iltruj, <b>[A]</b>takuj (od poziomu 2) i kliknij cel.<br>Prawy przycisk myszy lub spacja anuluje rozkaz.<br>Zbieracza zaznaczysz też literą z jego kółeczka (Q, W, E…).<br>Uważaj na Robale!</p>
-<div class="cols"><div class="col"><p>Rozgrzewka: zbierz w bazie wymaganą liczbę kryształów. Bez strzelania i limitu czasu, wynik nie jest zapisywany. Ukończenie odblokowuje Poziom 1.</p><button id="l0">Trening</button></div><div class="col"><p>Cel: jak najszybciej zbierz wszystkie kryształy i zanieść je do bazy. Punkty: kryształy w bazie, minus sekundy gry, plus 300 za ukończenie.</p><p class="best" id="b1"></p><button id="l1">Poziom 1</button></div>
-<div class="col" id="col2"><p>Cel: jak najszybciej umieść w bazie 300 kryształów. Strzelaj w Robale kryształami, aby zmieniły się w pola kryształów.</p><p class="best" id="b2"></p><button id="l2">Poziom 2</button></div><div class="col" id="col3"><p>Cel: jak najszybciej umieść w bazie o 100 kryształów więcej niż w poziomie 2. Obcy zbieracze kradną kryształy z pól – przeganiaj ich strzałami.</p><p class="best" id="b3"></p><button id="l3">Poziom 3</button></div><button id="help" aria-label="Opis gry">?</button></div></div></div>
+<p>Kliknij bazę, przytrzymaj przycisk i puść go na bladym kółku – powstanie zbieracz (30 kryształów).<br>Kliknij zbieracza, żeby go zaznaczyć, wybierz rozkaz klawiszem lub przyciskiem po prawej:<br><b>[S]</b>uń do, <b>[D]</b>obieraj, <b>[F]</b>iltruj, <b>[A]</b>takuj (od poziomu 2) i kliknij cel.<br>Prawy przycisk myszy lub spacja anuluje rozkaz.<br>Zbieracza zaznaczysz też literą z jego kółeczka (Q, W, E…).<br>Uważaj na Robale!</p>
+<div class="cols"><div class="col"><p>Zbierz w bazie <span id="g0"></span> kryształów. Bez strzelania i limitu czasu, wynik nie jest zapisywany. Ukończenie odblokowuje Poziom 1.</p><button id="l0">Trening</button></div><div class="col"><p>Zbierz wszystkie kryształy i zanieść je do bazy. Punkty: kryształy w bazie, minus sekundy gry, plus 300 za ukończenie.</p><p class="best" id="b1"></p><button id="l1">Poziom 1</button></div>
+<div class="col" id="col2"><p>Umieść w bazie <span id="g2"></span> kryształów. Strzelaj w Robale kryształami, aby zmieniły się w pola kryształów.</p><p class="best" id="b2"></p><button id="l2">Poziom 2</button></div><div class="col" id="col3"><p>Zbierz w bazie <span id="g3"></span> kryształów. Obcy zbieracze kradną kryształy! Możesz ich odstraszać, strzelając do nich.</p><p class="best" id="b3"></p><button id="l3">Poziom 3</button></div></div><div style="margin-top:16px"><button id="help" aria-label="Opis gry">? - Pomoc</button></div></div></div>
 <div id="modal"><div class="mbox"><button id="mx" aria-label="Zamknij">×</button><h2>Zasady gry</h2><div class="cols"><div class="col" id="m0"></div><div class="col" id="m1"></div><div class="col" id="m2"></div><div class="col" id="m3"></div></div></div></div>
 <script>
 // ===== USTAWIENIA (łatwa zmiana) =====
@@ -58,7 +58,7 @@ const R=(a,b)=>a+Math.random()*(b-a);
 const bx=()=>W/2,by=()=>H/2;
 let crystals=START_CRYSTALS,build=null,ghost=null,sel=null,order=null,mx=0,my=0,msg='',msgT=0,t=0,gt=0,kills=0,lvl=1,state='menu',bugT=BUG_FIRST;
 const cols=[],fields=[],bugs=[],lasers=[],aliens=[];
-let curInt=BUG_INTERVAL,curSp=BUG_SPEED,bugN=0,nextBig=8,alienT=ALIEN_FIRST,spd=0,banner='',bannerC='#fff',bannerH='#000',bannerT=0,hintT=HINT_EVERY,warned=false;const SK='minidune_v1';let save={b1:null,b2:null,b3:null,u2:false,u3:false,t:false};
+let curInt=BUG_INTERVAL,curSp=BUG_SPEED,bugN=0,nextBig=8,alienT=ALIEN_FIRST,spd=0,banner='',bannerC='#fff',bannerH='#000',bannerT=0,hintT=HINT_EVERY,warned=false,rt=0;const SK='minidune_v1';let save={b1:null,b2:null,b3:null,u2:false,u3:false,t:false};
 try{Object.assign(save,JSON.parse(localStorage.getItem(SK)||'{}'))}catch(e){}
 const store=()=>{try{localStorage.setItem(SK,JSON.stringify(save))}catch(e){}};
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
@@ -69,7 +69,7 @@ function makeField(fx,fy,v,small){
   return{fx,fy,v,r,d,small,get x(){return this.fx*W},get y(){return this.fy*H}};
 }
 function startLevel(n){
-  lvl=n;crystals=n?START_CRYSTALS:TRAIN_START;curInt=n?BUG_INTERVAL:TRAIN_BUG_INTERVAL;curSp=n?BUG_SPEED:TRAIN_BUG_SPEED;bugN=0;nextBig=Math.round(R(BIG_EVERY_MIN,BIG_EVERY_MAX));alienT=ALIEN_FIRST;spd=0;hintT=HINT_EVERY;warned=false;bannerT=0;build=ghost=sel=order=null;gt=0;kills=0;bugT=n?BUG_FIRST:TRAIN_BUG_FIRST;
+  lvl=n;crystals=n?START_CRYSTALS:TRAIN_START;curInt=n?BUG_INTERVAL:TRAIN_BUG_INTERVAL;curSp=n?BUG_SPEED:TRAIN_BUG_SPEED;bugN=0;nextBig=Math.round(R(BIG_EVERY_MIN,BIG_EVERY_MAX));alienT=ALIEN_FIRST;spd=0;hintT=HINT_EVERY;warned=false;bannerT=0;rt=0;build=ghost=sel=order=null;gt=0;kills=0;bugT=n?BUG_FIRST:TRAIN_BUG_FIRST;
   cols.length=fields.length=bugs.length=lasers.length=aliens.length=0;
   let vals=n?[FIELD_L1,FIELD_L1,FIELD_L1,FIELD_L1]:TRAIN_FIELDS.slice();
   if(n>=2){let rem;do{vals=[0,0,0].map(()=>Math.round(R(FIELD2_MIN,FIELD2_MAX)));rem=TOTAL_L2-vals[0]-vals[1]-vals[2]}while(rem<FIELD2_MIN||rem>FIELD2_MAX);vals.push(rem);vals.sort(()=>Math.random()-.5)}
@@ -77,7 +77,7 @@ function startLevel(n){
   menu.style.display='none';state='play';
 }
 function checkEnd(){
-  const s=Math.floor(gt);let sc=null;
+  const s=Math.floor(rt);let sc=null;
   if(lvl==0&&crystals>=TRAIN_GOAL){save.t=true;store();state='over';snd(880,.5,'triangle',.15,1320);showMenu('Trening ukończony! Poziom 1 jest odblokowany.');return true}
   if(lvl==1&&!fields.length&&cols.every(c=>c.cargo==0||c.die!=null))sc=crystals-s+WIN_L1+bonus();
   else if(lvl>=2&&crystals>=goal())sc=WIN_L2-s+bonus();
@@ -177,7 +177,7 @@ function spawnBug(){
   const s=Math.floor(Math.random()*4),m=40;let x,y;
   if(s==0){x=-m;y=R(0,H)}else if(s==1){x=W+m;y=R(0,H)}else if(s==2){y=-m;x=R(0,W)}else{y=H+m;x=R(0,W)}
   const a=Math.atan2(R(H*.25,H*.75)-y,R(W*.25,W*.75)-x);
-  const big=++bugN>=nextBig;if(!warned){warned=true;showBanner('Uwaga! Zagrożenie!','hsl(0,70%,48%)','#000')}if(big){bugN=0;nextBig=Math.round(R(BIG_EVERY_MIN,BIG_EVERY_MAX))}
+  const big=++bugN>=nextBig;if(warned++%5==0)showBanner('Uwaga! Zagrożenie!','hsl(0,70%,48%)','#000');if(big){bugN=0;nextBig=Math.round(R(BIG_EVERY_MIN,BIG_EVERY_MAX))}
   bugs.push({x,y,a,age:0,hp:big?BIG_HP:BUG_HP,mhp:big?BIG_HP:BUG_HP,sm:big?BIG_SPEED:1,sz:big?BIG_SIZE:1,drop:big?2*BUG_FIELD:BUG_FIELD});snd(200,.3,'sawtooth',.1,100);
 }
 const SEL='QWERTYUIO',EDGE_COL=['#2fd0d0','#f0902a','#c060e8','#a4e04a'];
@@ -203,7 +203,7 @@ function moveAlien(a,dt){
 function update(dt){
   if(checkEnd())return;
   t+=dt;gt+=dt;if(msgT>0)msgT-=dt;
-  if(gt>=hintT){hintT+=HINT_EVERY;if(!build&&crystals>COLLECTOR_COST&&(lvl==1||pot()-goal()>=HINT_RESERVE))showBanner('Możesz wybudować Zbieracza','#0a6a20','#e6ffe6')}
+  if(gt>=hintT){hintT+=HINT_EVERY;if(!build&&crystals>COLLECTOR_COST&&(lvl==1||pot()-goal()>=HINT_RESERVE))showBanner('Możesz wybudować Zbieracza','#b4e02c','')}
   for(let i=lasers.length-1;i>=0;i--)if((lasers[i].t-=dt)<=0)lasers.splice(i,1);
   if(build){
     build.t+=dt;
@@ -303,7 +303,7 @@ function draw(){
     g.restore();if(a.cargo>0)txt(a.cargo,a.x,a.y,12,'#101010')}
   cols.filter(c=>c.die==null).forEach((c,i)=>{if(i<SEL.length){g.beginPath();g.arc(c.x+10,c.y-12,7,0,6.283);g.fillStyle='#1b1408';g.fill();g.lineWidth=1;g.strokeStyle='#e8c85a';g.stroke();txt(SEL[i].toLowerCase(),c.x+10,c.y-12,10,'#fff')}});
   for(const l of lasers){g.beginPath();g.moveTo(l.x1,l.y1);g.lineTo(l.x2,l.y2);g.lineWidth=3;g.strokeStyle='#3dff6a';g.stroke()}
-  txt(fmt(Math.floor(gt)),W/2,22,24,'rgba(255,255,255,.9)');
+  txt(fmt(Math.floor(rt)),W/2,22,24,'rgba(255,255,255,.9)');
   txt('P – Pauza',60,22,14,'rgba(255,255,255,.7)','normal');
   // panel rozkazów
   if(sel)for(let i=0;i<4;i++){
@@ -325,7 +325,7 @@ function draw(){
   }
   txt('Baza: kliknij, przytrzymaj i puść na bladym kółku. Zbieracz: zaznacz, wciśnij S / D / F i kliknij cel. PPM lub spacja – anuluj.',W/2-40,H-16,12,'rgba(255,255,255,.6)','normal');
   if(msgT>0)txt(msg,W/2,40,20,'#ffd27a');
-  if(bannerT>0){g.save();g.shadowColor=bannerH;g.shadowBlur=8;txt(banner,W/2,H*.28,28,bannerC);g.restore()}
+  if(bannerT>0){g.save();g.shadowColor=bannerH||'#000';g.shadowBlur=bannerH?8:0;txt(banner,W/2,H*.28,28,bannerC);g.restore()}
   if(state=='paused'){g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,0,W,H);txt('PAUZA',W/2,H/2,56,'#fff');txt('P – wznów grę',W/2,H/2+50,18,'#ddd','normal')}
 
 }
@@ -334,8 +334,8 @@ function showMenu(res){
   $('res').textContent=res||'';
   $('b1').textContent=save.b1==null?'Najlepszy wynik: brak':'Najlepszy wynik: '+save.b1;
   $('b2').textContent=save.b2==null?'Najlepszy wynik: brak':'Najlepszy wynik: '+save.b2;
-  $('col2').style.display=save.u2?'':'none';
-  $('col3').style.display=save.u3?'':'none';
+  $('l2').disabled=!save.u2;
+  $('l3').disabled=!save.u3;
   $('b3').textContent=save.b3==null?'Najlepszy wynik: brak':'Najlepszy wynik: '+save.b3;
   $('l1').disabled=!save.t;
   menu.style.display='flex';
@@ -349,7 +349,7 @@ $('m1').innerHTML=P(['<b>Poziom 1</b>',
   `Zbieracz kosztuje ${COLLECTOR_COST} kryształów, a budowa trwa ${BUILD_TIME} s (w tym czasie nie można budować kolejnego).`,
   `Zbieracz bierze maksymalnie ${CARGO_MAX} kryształów. Dobieranie trwa ${MINE_TIME} s, a oddawanie do bazy ${DELIVER_TIME} s. Nowy rozkaz przerywa poprzedni.`,
   `Robale pojawiają się co ${BUG_INTERVAL} s i niszczą zbieracza, którego dotkną. Na tym poziomie nie można ich pokonać.`,
-  'Klawisz P włącza pauzę, a prawy przycisk myszy lub spacja anuluje rozkaz. Zbieracza zaznaczysz też literą z jego kółeczka (q, w, e, r, t, y, u, i, o); po stracie zbieracza kolejne literki przesuwają się. Szybkość gry (1–4) zmienisz cyframi lub kółeczkami w prawym dolnym rogu; przy większej szybkości czas gry płynie szybciej.',
+  'Klawisz P włącza pauzę, a prawy przycisk myszy lub spacja anuluje rozkaz. Zbieracza zaznaczysz też literą z jego kółeczka (q, w, e, r, t, y, u, i, o); po stracie zbieracza kolejne literki przesuwają się. Szybkość gry (1–4) zmienisz cyframi lub kółeczkami w prawym dolnym rogu. Zegar i punkty liczą czas rzeczywisty.',
   'Koniec: gdy wszystkie pola są puste, a zbieracze zanieśli cały ładunek do bazy.',
   `Punkty: kryształy w bazie − sekundy gry + ${WIN_L1} za ukończenie + ${COLLECTOR_BONUS} za każdego zbieracza, który żyje − ${BUG_PENALTY} za każdego pokonanego Robala. Wynik może być ujemny. Dodatni wynik odblokowuje Poziom 2.`]);
 $('m2').innerHTML=P(['<b>Poziom 2</b>',
@@ -369,8 +369,9 @@ function initAc(){if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)(
 $('l1').onclick=()=>{initAc();startLevel(1)};
 $('l2').onclick=()=>{initAc();startLevel(2)};
 $('l0').onclick=()=>{initAc();startLevel(0)};
+$('g0').textContent=TRAIN_GOAL;$('g2').textContent=GOAL_L2;$('g3').textContent=GOAL_L3;
 $('l3').onclick=()=>{initAc();startLevel(3)};
 showMenu();
 let last=performance.now();
-(function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(bannerT>0)bannerT-=dt;if(state=='play'){const sp=SPEEDS[spd],k=Math.ceil(sp);for(let i=0;i<k&&state=='play';i++)update(dt*sp/k)}draw();requestAnimationFrame(loop)})(last);
+(function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(bannerT>0)bannerT-=dt;if(state=='play'){rt+=dt;const sp=SPEEDS[spd],k=Math.ceil(sp);for(let i=0;i<k&&state=='play';i++)update(dt*sp/k)}draw();requestAnimationFrame(loop)})(last);
 </script></body></html>
