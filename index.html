@@ -47,6 +47,7 @@ const GOAL_L2=300, WIN_L1=300, WIN_L2=1000, COLLECTOR_BONUS=35, BUG_PENALTY=5;
 const TRAIN_START=30, TRAIN_FIELDS=[50,50,50,60], TRAIN_GOAL=100, TRAIN_BUG_FIRST=120, TRAIN_BUG_INTERVAL=10, TRAIN_BUG_SPEED=50;
 const GOAL_L3=GOAL_L2+100, ALIEN_FIRST=60, ALIEN_MIN=15, ALIEN_MAX=25, ALIEN_AWAY_MIN=15, ALIEN_AWAY_MAX=25, ALIEN_HP=3, ALIEN_SPEED=60, ALIEN_R=13;
 const BIG_EVERY_MIN=6, BIG_EVERY_MAX=10, BIG_HP=24, BIG_SPEED=.9, BIG_SIZE=1.2;
+const SPEED_STEP=1.5, SPEEDS=[0,1,2,3].map(i=>Math.pow(SPEED_STEP,i)), HINT_EVERY=60, HINT_RESERVE=30;
 const COLLECTOR_SPEED=70, BASE_R=50, COLL_R=14, DIE_TIME=2;
 const BUG_FIRST=4, BUG_INTERVAL=8, BUG_SPEED=55;
 
@@ -57,8 +58,7 @@ const R=(a,b)=>a+Math.random()*(b-a);
 const bx=()=>W/2,by=()=>H/2;
 let crystals=START_CRYSTALS,build=null,ghost=null,sel=null,order=null,mx=0,my=0,msg='',msgT=0,t=0,gt=0,kills=0,lvl=1,state='menu',bugT=BUG_FIRST;
 const cols=[],fields=[],bugs=[],lasers=[],aliens=[];
-let curInt=BUG_INTERVAL,curSp=BUG_SPEED,bugN=0,nextBig=8,alienT=ALIEN_FIRST;
-const SK='minidune_v1';let save={b1:null,b2:null,b3:null,u2:false,u3:false,t:false};
+let curInt=BUG_INTERVAL,curSp=BUG_SPEED,bugN=0,nextBig=8,alienT=ALIEN_FIRST,spd=0,banner='',bannerC='#fff',bannerH='#000',bannerT=0,hintT=HINT_EVERY,warned=false;const SK='minidune_v1';let save={b1:null,b2:null,b3:null,u2:false,u3:false,t:false};
 try{Object.assign(save,JSON.parse(localStorage.getItem(SK)||'{}'))}catch(e){}
 const store=()=>{try{localStorage.setItem(SK,JSON.stringify(save))}catch(e){}};
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
@@ -69,7 +69,7 @@ function makeField(fx,fy,v,small){
   return{fx,fy,v,r,d,small,get x(){return this.fx*W},get y(){return this.fy*H}};
 }
 function startLevel(n){
-  lvl=n;crystals=n?START_CRYSTALS:TRAIN_START;curInt=n?BUG_INTERVAL:TRAIN_BUG_INTERVAL;curSp=n?BUG_SPEED:TRAIN_BUG_SPEED;bugN=0;nextBig=Math.round(R(BIG_EVERY_MIN,BIG_EVERY_MAX));alienT=ALIEN_FIRST;build=ghost=sel=order=null;gt=0;kills=0;bugT=n?BUG_FIRST:TRAIN_BUG_FIRST;
+  lvl=n;crystals=n?START_CRYSTALS:TRAIN_START;curInt=n?BUG_INTERVAL:TRAIN_BUG_INTERVAL;curSp=n?BUG_SPEED:TRAIN_BUG_SPEED;bugN=0;nextBig=Math.round(R(BIG_EVERY_MIN,BIG_EVERY_MAX));alienT=ALIEN_FIRST;spd=0;hintT=HINT_EVERY;warned=false;bannerT=0;build=ghost=sel=order=null;gt=0;kills=0;bugT=n?BUG_FIRST:TRAIN_BUG_FIRST;
   cols.length=fields.length=bugs.length=lasers.length=aliens.length=0;
   let vals=n?[FIELD_L1,FIELD_L1,FIELD_L1,FIELD_L1]:TRAIN_FIELDS.slice();
   if(n>=2){let rem;do{vals=[0,0,0].map(()=>Math.round(R(FIELD2_MIN,FIELD2_MAX)));rem=TOTAL_L2-vals[0]-vals[1]-vals[2]}while(rem<FIELD2_MIN||rem>FIELD2_MAX);vals.push(rem);vals.sort(()=>Math.random()-.5)}
@@ -99,7 +99,8 @@ function snd(f,d=.1,ty='sine',v=.12,f2){
 function err(m){snd(150,.15,'sawtooth');if(m){msg=m;msgT=2}}
 
 // ===== STEROWANIE =====
-const btn=i=>({x:W-84,y:H/2-150+i*76,w:64,h:64});
+const btn=i=>({x:W-84,y:Math.min(H/2-150,H-492)+i*76,w:64,h:64});
+const spc=i=>({x:W-52,y:H-36-(3-i)*38,r:16});
 function setOrder(k){
   if(!sel||(k=='A'&&lvl<2))return;
   order=order==k?null:k;snd(order?480:300,.06,'square');
@@ -131,6 +132,7 @@ cv.addEventListener('mousedown',e=>{
   if(e.button==2){order=null;return}
   if(e.button!=0)return;
   const x=e.offsetX,y=e.offsetY;
+  for(let i=0;i<4;i++){const c=spc(i);if(Math.hypot(x-c.x,y-c.y)<c.r){spd=i;snd(500+i*80,.05);return}}
   if(sel)for(let i=0;i<4;i++){const b=btn(i);if(x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h){setOrder(KEYS[i]);return}}
   if(order&&sel){exec(x,y);return}
   const c=[...cols].reverse().find(c=>c.die==null&&Math.hypot(x-c.x,y-c.y)<COLL_R+5);
@@ -159,6 +161,7 @@ addEventListener('keydown',e=>{
   else if(state!='play')return;
   else if(KEYS.includes(k))setOrder(k);
   else if(SEL.includes(k)){const al=cols.filter(c=>c.die==null)[SEL.indexOf(k)];if(al){sel=al;snd(620,.05)}}
+  else if('1234'.includes(k)){spd=+k-1;snd(500+spd*80,.05)}
   else if(e.key==' '){order=null;e.preventDefault()}
 });
 
@@ -174,12 +177,14 @@ function spawnBug(){
   const s=Math.floor(Math.random()*4),m=40;let x,y;
   if(s==0){x=-m;y=R(0,H)}else if(s==1){x=W+m;y=R(0,H)}else if(s==2){y=-m;x=R(0,W)}else{y=H+m;x=R(0,W)}
   const a=Math.atan2(R(H*.25,H*.75)-y,R(W*.25,W*.75)-x);
-  const big=++bugN>=nextBig;if(big){bugN=0;nextBig=Math.round(R(BIG_EVERY_MIN,BIG_EVERY_MAX))}
+  const big=++bugN>=nextBig;if(!warned){warned=true;showBanner('Uwaga! Zagrożenie!','hsl(0,70%,48%)','#000')}if(big){bugN=0;nextBig=Math.round(R(BIG_EVERY_MIN,BIG_EVERY_MAX))}
   bugs.push({x,y,a,age:0,hp:big?BIG_HP:BUG_HP,mhp:big?BIG_HP:BUG_HP,sm:big?BIG_SPEED:1,sz:big?BIG_SIZE:1,drop:big?2*BUG_FIELD:BUG_FIELD});snd(200,.3,'sawtooth',.1,100);
 }
 const SEL='QWERTYUIO',EDGE_COL=['#2fd0d0','#f0902a','#c060e8','#a4e04a'];
 const goal=()=>lvl==3?GOAL_L3:lvl==2?GOAL_L2:TRAIN_GOAL;
-const noHope=()=>crystals+fields.reduce((s,f)=>s+f.v,0)+cols.reduce((s,c)=>s+(c.die==null?c.cargo:0),0)+aliens.reduce((s,a)=>s+a.cargo,0)<goal();
+const pot=()=>crystals+fields.reduce((s,f)=>s+f.v,0)+cols.reduce((s,c)=>s+(c.die==null?c.cargo:0),0)+aliens.reduce((s,a)=>s+a.cargo,0);
+const noHope=()=>pot()<goal();
+function showBanner(s,c,h){banner=s;bannerC=c;bannerH=h;bannerT=3}
 function enter(a){const e=a.e;a.x=e==0?-30:e==1?W+30:R(40,W-40);a.y=e==2?-30:e==3?H+30:R(40,H-40);a.st='go';a.m=0}
 function spawnAlien(){const a={al:1,e:Math.floor(Math.random()*4),hp:ALIEN_HP,cargo:0,f:null,a:0,sz:1};aliens.push(a);enter(a);snd(260,.25,'square',.08,520)}
 function moveAlien(a,dt){
@@ -198,6 +203,7 @@ function moveAlien(a,dt){
 function update(dt){
   if(checkEnd())return;
   t+=dt;gt+=dt;if(msgT>0)msgT-=dt;
+  if(gt>=hintT){hintT+=HINT_EVERY;if(!build&&crystals>COLLECTOR_COST&&(lvl==1||pot()-goal()>=HINT_RESERVE))showBanner('Możesz wybudować Zbieracza','#0a6a20','#e6ffe6')}
   for(let i=lasers.length-1;i>=0;i--)if((lasers[i].t-=dt)<=0)lasers.splice(i,1);
   if(build){
     build.t+=dt;
@@ -309,6 +315,8 @@ function draw(){
     g.globalAlpha=1;
   }
   // kursor rozkazu
+  txt('Szybkość',W-52,H-180,12,'rgba(255,255,255,.85)','normal');
+  for(let i=0;i<4;i++){const c=spc(i),on=i==spd;g.beginPath();g.arc(c.x,c.y,c.r,0,6.283);g.fillStyle=on?'rgba(255,255,255,.85)':'rgba(255,255,255,.12)';g.fill();g.lineWidth=1.5;g.strokeStyle=on?'#fff':'rgba(255,255,255,.3)';g.stroke();txt(i+1,c.x,c.y+1,16,on?'#241d15':'rgba(255,255,255,.4)')}
   cv.style.cursor=order?'none':'default';
   if(order){
     g.strokeStyle=COL[order];g.lineWidth=2;g.beginPath();g.arc(mx,my,9,0,6.283);
@@ -317,6 +325,7 @@ function draw(){
   }
   txt('Baza: kliknij, przytrzymaj i puść na bladym kółku. Zbieracz: zaznacz, wciśnij S / D / F i kliknij cel. PPM lub spacja – anuluj.',W/2-40,H-16,12,'rgba(255,255,255,.6)','normal');
   if(msgT>0)txt(msg,W/2,40,20,'#ffd27a');
+  if(bannerT>0){g.save();g.shadowColor=bannerH;g.shadowBlur=8;txt(banner,W/2,H*.28,28,bannerC);g.restore()}
   if(state=='paused'){g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,0,W,H);txt('PAUZA',W/2,H/2,56,'#fff');txt('P – wznów grę',W/2,H/2+50,18,'#ddd','normal')}
 
 }
@@ -338,14 +347,14 @@ const P=a=>a.map(s=>'<p>'+s+'</p>').join('');
 $('m1').innerHTML=P(['<b>Poziom 1</b>',
   `Zaczynasz z ${START_CRYSTALS} kryształami w bazie. Na planszy są 4 pola kryształów po ${FIELD_L1} (razem ${4*FIELD_L1}).`,
   `Zbieracz kosztuje ${COLLECTOR_COST} kryształów, a budowa trwa ${BUILD_TIME} s (w tym czasie nie można budować kolejnego).`,
-  `Zbieracz bierze maksymalnie ${CARGO_MAX} kryształów. Dobywanie trwa ${MINE_TIME} s, a oddawanie do bazy ${DELIVER_TIME} s. Nowy rozkaz przerywa poprzedni.`,
+  `Zbieracz bierze maksymalnie ${CARGO_MAX} kryształów. Dobieranie trwa ${MINE_TIME} s, a oddawanie do bazy ${DELIVER_TIME} s. Nowy rozkaz przerywa poprzedni.`,
   `Robale pojawiają się co ${BUG_INTERVAL} s i niszczą zbieracza, którego dotkną. Na tym poziomie nie można ich pokonać.`,
-  'Klawisz P włącza pauzę, a prawy przycisk myszy lub spacja anuluje rozkaz. Zbieracza zaznaczysz też literą z jego kółeczka (q, w, e, r, t, y, u, i, o); po stracie zbieracza kolejne literki przesuwają się.',
+  'Klawisz P włącza pauzę, a prawy przycisk myszy lub spacja anuluje rozkaz. Zbieracza zaznaczysz też literą z jego kółeczka (q, w, e, r, t, y, u, i, o); po stracie zbieracza kolejne literki przesuwają się. Szybkość gry (1–4) zmienisz cyframi lub kółeczkami w prawym dolnym rogu; przy większej szybkości czas gry płynie szybciej.',
   'Koniec: gdy wszystkie pola są puste, a zbieracze zanieśli cały ładunek do bazy.',
   `Punkty: kryształy w bazie − sekundy gry + ${WIN_L1} za ukończenie + ${COLLECTOR_BONUS} za każdego zbieracza, który żyje − ${BUG_PENALTY} za każdego pokonanego Robala. Wynik może być ujemny. Dodatni wynik odblokowuje Poziom 2.`]);
 $('m2').innerHTML=P(['<b>Poziom 2</b>',
   `Dochodzi rozkaz <b>[A]</b>takuj. Pola mają razem ${TOTAL_L2} kryształów, każde losowo od ${FIELD2_MIN} do ${FIELD2_MAX}.`,
-  `Zbieracz, który ma kryształy, może strzelić w Robala: kliknij w promieniu ${BUG_HIT_R} px od jego środka. Strzał kosztuje 1 kryształ z ładunku, zawsze trafia, a odstęp między strzałami jednego zbieracza to ${SHOT_COOLDOWN} s.`+(SHOOTING_STOPS_ACTIVITY?' Strzał przerywa bieżący rozkaz zbieracza (ruch, dobywanie, filtrowanie).':''),
+  `Zbieracz, który ma kryształy, może strzelić w Robala: kliknij w promieniu ${BUG_HIT_R} px od jego środka. Strzał kosztuje 1 kryształ z ładunku, zawsze trafia, a odstęp między strzałami jednego zbieracza to ${SHOT_COOLDOWN} s.`+(SHOOTING_STOPS_ACTIVITY?' Strzał przerywa bieżący rozkaz zbieracza (ruch, dobieranie, filtrowanie).':''),
   `Robal ma ${BUG_HP} punktów życia. Każde trafienie spowalnia go o 1/${BUG_SLOW_STEP} i przyciemnia. Pokonany Robal zostawia pole z ${BUG_FIELD} kryształami. Co ${BIG_EVERY_MIN}–${BIG_EVERY_MAX}. Robal jest duży: ma ${BIG_HP} punktów życia, jest nieco większy i wolniejszy, a zostawia pole z ${2*BUG_FIELD} kryształami.`,
   `Cel: zgromadzić w bazie ${GOAL_L2} kryształów jak najszybciej. Pozostałe zasady jak na poziomie 1.`,
   `Punkty: ${WIN_L2} − sekundy gry + ${COLLECTOR_BONUS} za każdego zbieracza, który żyje − ${BUG_PENALTY} za każdego pokonanego Robala.`]);
@@ -363,5 +372,5 @@ $('l0').onclick=()=>{initAc();startLevel(0)};
 $('l3').onclick=()=>{initAc();startLevel(3)};
 showMenu();
 let last=performance.now();
-(function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(state=='play')update(dt);draw();requestAnimationFrame(loop)})(last);
+(function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(bannerT>0)bannerT-=dt;if(state=='play'){const sp=SPEEDS[spd],k=Math.ceil(sp);for(let i=0;i<k&&state=='play';i++)update(dt*sp/k)}draw();requestAnimationFrame(loop)})(last);
 </script></body></html>
